@@ -19,10 +19,7 @@ jobs:
           java-version: '17'
 
       - name: Setup Android SDK
-        run: |
-          echo "ANDROID_HOME=/usr/local/lib/android/sdk" >> $GITHUB_ENV
-          echo "ANDROID_SDK_ROOT=/usr/local/lib/android/sdk" >> $GITHUB_ENV
-          yes | /usr/local/lib/android/sdk/cmdline-tools/latest/bin/sdkmanager --licenses > /dev/null || true
+        uses: android-actions/setup-android@v3
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -33,12 +30,13 @@ jobs:
         run: |
           mkdir -p source
           unzip -o ptable_android_project.zip -d source
-          find source -name settings.gradle
+          echo "PROJECT FILES:"
+          find source -type f | sort | head -200
 
       - name: Build APK
         run: |
-          PROJECT=$(find source -name settings.gradle -printf '%h\n' | head -n 1)
-          cd "$PROJECT"
+          PROJECT=$(find source -name settings.gradle -o -name settings.gradle.kts | head -n 1)
+          cd "$(dirname "$PROJECT")"
           gradle assembleDebug
 
       - name: Upload APK
